@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <script>
+      var notificationObj;
+      window.parent.clevertap.popupCallback = (notificationData) => {
+        notificationObj = notificationData;
+      };
+    </script>
+    <style>
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: transparent;
+      }
+      .container {
+        width: 90%;
+        padding: 0 5%;
+        height: 100%;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: transparent;
+      }
+      .background-image {
+        width: 100%;
+        max-width: 400px;
+        height: auto;
+        object-fit: contain;
+      }
+      .input-container {
+        position: absolute;
+        bottom: 27vh;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 75%;
+        max-width: 280px;
+        display: flex;
+        background: white;
+        border-radius: 50px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        border: 1px solid #eee;
+      }
+      input::placeholder {
+        font-size: 16px;
+        font-weight: bold;
+        color: #000;
+      }
+      input {
+        font-size: 16px;
+        font-weight: bold;
+        color: #000;
+      }
+      .email-input {
+        flex-grow: 1;
+        padding: 15px 15px;
+        border: none;
+        border-radius: 50px 0 0 50px;
+        font-size: 13px;
+        outline: none;
+        background: transparent;
+      }
+      .submit-button {
+        background-color: #0066cc;
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 8px 24px;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      @media (max-height: 700px) {
+        .input-container {
+          bottom: 22vh;
+        }
+      }
+      @media (max-height: 500px) {
+        .input-container {
+          bottom: 20vh;
+        }
+      }
+      @media (max-width: 360px) {
+        .input-container {
+          width: 80%;
+        }
+        .submit-button {
+          padding: 6px 12px;
+        }
+      }
+      .buttons-container {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        justify-content: center;
+      }
+      .btn {
+        padding: 12px 30px;
+        border-radius: 30px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .btn-primary {
+        background-color: #0062cc;
+        color: white;
+        border: none;
+      }
+      .btn-outline {
+        background-color: white;
+        color: black;
+        border: 2px solid #0062cc;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <img
+        src="https://d36wtd36z1xpgw.cloudfront.net/1731985280/assets/36ce85265a1a41a088730597e1771918.jpeg"
+        class="background-image"
+      />
+      <div
+        class="buttons-container"
+        style="
+          position: absolute;
+          bottom: 27vh;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 90%;
+          max-width: 350px;
+        "
+      >
+        <button class="btn btn-outline" id="disagree-btn">Từ chối</button
+        ><button class="btn btn-primary" id="agree-btn">Đồng ý</button>
+      </div>
+    </div>
+    <script>
+      document
+        .getElementById("agree-btn")
+        .addEventListener("click", function () {
+          if (
+            window.webkit &&
+            window.webkit.messageHandlers &&
+            window.webkit.messageHandlers.clevertap
+          ) {
+            const props = { "msg-email": true };
+            const message = { action: "profilePush", properties: props };
+            window.webkit.messageHandlers.clevertap.postMessage(message);
+          } else if (window.CleverTap) {
+            const props = { "msg-email": true };
+            CleverTap.pushProfile(JSON.stringify(props));
+          }
+          if (window.parent.clevertap && notificationObj) {
+            window.parent.clevertap.raisePopupNotificationClicked(
+              notificationObj
+            );
+          }
+          window.location.href = "wzrk://exit";
+        });
+      document
+        .getElementById("disagree-btn")
+        .addEventListener("click", function () {
+          if (
+            window.webkit &&
+            window.webkit.messageHandlers &&
+            window.webkit.messageHandlers.clevertap
+          ) {
+            const props = { "msg-email": false };
+            const message = { action: "profilePush", properties: props };
+            window.webkit.messageHandlers.clevertap.postMessage(message);
+          } else if (window.CleverTap) {
+            const props = { "msg-email": false };
+            CleverTap.pushProfile(JSON.stringify(props));
+          }
+          if (window.parent.clevertap && notificationObj) {
+            window.parent.clevertap.raisePopupNotificationClicked(
+              notificationObj
+            );
+          }
+          window.location.href = "wzrk://exit";
+        });
+    </script>
+  </body>
+</html>

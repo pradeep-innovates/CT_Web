@@ -1,0 +1,79 @@
+/* Container for both login and options */
+.container {
+  display: flex;
+  justify-content: flex-start; /* Aligns items to the start */
+  gap: 100px; /* Add a specific gap between elements */
+  padding: 20px;
+}
+
+/* Style for the login container */
+.login-container {
+  width: 48%;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  background-color: #f9f9f9;
+}
+
+.login-container h2 {
+  text-align: center;
+}
+
+/* Input fields and button styling */
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 5px;
+  background-color: #4caf50;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #45a049;
+}
+
+/* Styling for the options container */
+.options-container {
+  width: 48%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* Adjust spacing between buttons */
+}
+
+.button-group {
+  margin-bottom: 20px;
+}
+
+.button-group button {
+  background-color: #007bff;
+  margin-bottom: 10px;
+}
+
+.button-group button:hover {
+  background-color: #0056b3;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .login-container,
+  .options-container {
+    width: 100%;
+  }
+}

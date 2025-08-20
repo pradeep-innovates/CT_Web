@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Integration</title>
+  <script type="text/javascript">
+    var clevertap = {
+      event: [],
+      profile: [],
+      account: [],
+      onUserLogin: [],
+      notifications: [],
+      privacy: [],
+    };
+    clevertap.account.push({ id: "TEST-4W5-9RR-646Z" }, "EU1");
+    clevertap.privacy.push({ optOut: false });
+    clevertap.privacy.push({ useIP: false });
+    clevertap.dismissSpamControl = true;
+    (function () {
+      var wzrk = document.createElement("script");
+      wzrk.type = "text/javascript";
+      wzrk.async = true;
+      wzrk.src =
+        ("https:" == document.location.protocol
+          ? "https://d2r1yp2w7bby2u.cloudfront.net"
+          : "http://static.clevertap.com") + "/js/clevertap.min.js";
+      // wzrk.src =
+      //   ("https:" == document.location.protocol
+      //     ? "https://d2r1yp2w7bby2u.cloudfront.net"
+      //     : "http://static.clevertap.com") + "/js/a.js";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(wzrk, s);
+    })();
+
+    // clevertap.notifications.push({
+    //   titleText: "Would you like to receive Notification?",
+    //   bodyText: "Will send you only trusted notifications and updates",
+    //   okButtonText: "OK",
+    //   rejectButtonText: "Cancel",
+    //   okButtonColor: "#F28046",
+    // });
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="container">
+    <div class="login-section">
+      <h2>Login</h2>
+      <label for="name">Name:</label>
+      <input type="text" id="name" placeholder="Enter your name" />
+      <br />
+      <label for="identity">Identity:</label>
+      <input type="text" id="identity" placeholder="Enter your identity" />
+      <br />
+      <label for="email">Email:</label>
+      <input type="email" id="email" placeholder="Enter your email" />
+      <br />
+      <label for="phone">Phone:</label>
+      <input type="tel" id="phone" placeholder="Enter your phone number" />
+      <br />
+      <button id="loginButton">Login</button>
+    </div>
+
+    <div class="options-section">
+      <div class="button-group">
+        <button id="cleverTapID">Show CleverTap ID</button>
+        <button id="clearCookiesBtn">Clear Cookies</button>
+      </div>
+      <div class="button-group">
+        <button id="pushButton">Profile Push</button>
+        <button id="viewProductButton">View Product</button>
+      </div>
+      <div class="button-group">
+        <button id="enablePush">Enable Push Notifications</button>
+        <button id="sendPopup">Web Pop-up</button>
+      </div>
+      <div class="button-group">
+        <button id="nativeDisplay">Web Native Display</button>
+        <button id="nativeDisplay1">Web Native KV</button>
+        <button id="exitIntent">Exit Intent</button>
+      </div>
+    </div>
+  </div>
+  <div id="ct-homepage-banner"></div>
+  <div id="ct-display1" style="border: 1px solid #ddd; padding: 1rem; margin: 1rem 0;">
+    <p style="color: gray;">Welcome Banner will appear here</p>
+  </div>
+
+  <div id="ct-display2" style="border: 1px solid #ddd; padding: 1rem; margin: 1rem 0;">
+    <p style="color: gray;">Cart Drop-off will appear here</p>
+  </div>
+
+</body>
+<script>
+  window.addEventListener("load", () => {
+    const tryStyleInjection = () => {
+      // Find the CleverTap iframe
+      const iframe = document.querySelector(
+        'iframe[id^="wiz-iframe-intent"]'
+      );
+
+      if (iframe && iframe.contentDocument) {
+        const iframeDoc = iframe.contentDocument;
+
+        // Inject style tag
+        const style = iframeDoc.createElement("style");
+        style.innerHTML = `
+          .ct-close-icon {
+            background-color: red !important;
+            color: white !important;
+          }
+        `;
+        iframeDoc.head.appendChild(style);
+        console.log("✅ Styles injected into iframe");
+        return true;
+      }
+
+      return false;
+    };
+
+    // Keep trying for a few seconds since iframe might load async
+    let attempts = 0;
+    const maxAttempts = 20;
+    const interval = setInterval(() => {
+      if (tryStyleInjection() || attempts > maxAttempts) {
+        clearInterval(interval);
+      }
+      attempts++;
+    }, 500);
+  });
+
+  document
+    .getElementById("cleverTapID")
+    .addEventListener("click", function () {
+      // Retrieve CleverTap ID
+      alert(clevertap.getCleverTapID());
+      console.log(clevertap.getCleverTapID());
+    });
+  //onUserLogin
+  document
+    .getElementById("loginButton")
+    .addEventListener("click", function () {
+      // with the exception of one of Identity, Email, or FBID
+      // each of the following fields is optional
+
+      const name = document.getElementById("name").value;
+      const identity = document.getElementById("identity").value;
+      const email = document.getElementById("email").value;
+      const phone = document.getElementById("phone").value;
+
+      clevertap.onUserLogin.push({
+        Site: {
+          Name: name || undefined,
+          Identity: identity || undefined,
+          Email: email || undefined,
+          Phone: phone || undefined,
+          // Gender: "M", // Can be either M or F
+          // DOB: new Date(), // Date of Birth. Date object
+          // // optional fields. controls whether the user will be sent email, push etc.
+          // "MSG-email": false, // Disable email notifications
+          // "MSG-push": true, // Enable push notifications
+          // "MSG-sms": true, // Enable sms notifications
+          // "MSG-whatsapp": true, // Enable WhatsApp notifications
+        },
+      });
+      console.log("User Logged In");
+    });
+
+  //profilePush
+  document
+    .getElementById("pushButton")
+    .addEventListener("click", function () {
+      clevertap.profile.push({
+        Site: {
+          Identity: "234",
+          "Prefered Language": "English",
+        },
+      });
+
+      alert("Profile Updated");
+
+      /**
+       * Data types
+       * Event property keys must be Strings and property values must, with certain specific exceptions,
+       * be scalar values, i.e. String, Boolean, Integer, or Float, or a Date object.
+       *
+       * Date object
+       * When a property value is of type Date, the date and time are both recorded to the second.
+       */
+    });
+
+  //Product Viewed Event
+  document
+    .getElementById("viewProductButton")
+    .addEventListener("click", function () {
+      clevertap.event.push("Product Viewed", {
+        "Product name": "Casio Chronograph Watch",
+        Category: "Mens Accessories",
+        Price: 59.99,
+        Date: new Date(),
+      });
+
+      alert("Product Viewed Event Sent");
+    });
+
+  // Push Notification Permission
+  // document
+  //   .getElementById("enablePush")
+  //   .addEventListener("click", function () {
+      clevertap.notifications.push({
+        titleText: "Would you like to receive Push Notifications?",
+        bodyText:
+          "We promise to only send you relevant content and give you updates on your transactions",
+        okButtonText: "Sign me up!",
+        rejectButtonText: "No thanks",
+        okButtonColor: "#f28046",
+      });
+    // });
+
+  //Send Web Pop-up
+  document.getElementById("sendPopup").addEventListener("click", function () {
+    clevertap.event.push("Web Session Started");
+    console.log("Web Session Started");
+  });
+
+  //Web Native Display
+  document
+    .getElementById("nativeDisplay")
+    .addEventListener("click", function () {
+      clevertap.event.push("CustomEvent1");
+      console.log("Native Display button clicked");
+    });
+
+  //Web Native KV
+  document
+    .getElementById("nativeDisplay1")
+    .addEventListener("click", function () {
+      clevertap.event.push("CustomEvent5");
+      console.log("Native KV button clicked");
+    });
+
+  //Exit Intent
+  document
+    .getElementById("exitIntent")
+    .addEventListener("click", function () {
+      clevertap.event.push("Charged");
+      console.log("Exit Intent Clicked");
+    });
+
+  //Clear Cookies
+  document
+    .getElementById("clearCookiesBtn")
+    .addEventListener("click", async () => {
+      // Get all cookies as a string
+      const cookies = document.cookie.split(";");
+
+      // Loop through all cookies and delete each one
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i];
+        const eqPos = cookie.indexOf("=");
+        const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
+        document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/`;
+      }
+
+      // Clear local storage
+      localStorage.clear();
+
+      // Clear session storage
+      sessionStorage.clear();
+
+      // 4. Clear IndexedDB
+      if (window.indexedDB) {
+        const dbs = await indexedDB.databases();
+        for (const db of dbs) {
+          indexedDB.deleteDatabase(db.name);
+          console.log(`IndexedDB "${db.name}" cleared!`);
+        }
+      } else {
+        console.log("IndexedDB is not supported in this browser.");
+      }
+
+      console.log("Cookies cleared!");
+
+      // Reload the page to apply changes
+      location.reload();
+    });
+
+  window.onload = function () {
+    clevertap.notifications.push({
+      titleText: "Would you like to receive Push Notifications?",
+      bodyText:
+        "We promise to only send you relevant content and give you updates on your transactions",
+      okButtonText: "Sign me up!",
+      rejectButtonText: "No thanks",
+      okButtonColor: "#f28046",
+    });
+  };
+
+  // === Custom Renderers ===
+  const renderCartDropOffPersonalisationCampaign = (data) => {
+    const name = data.kv.Name;
+    const product = data.kv.Cart;
+    const containerEl = document.getElementById("ct-display2");
+    if (!containerEl) return;
+    containerEl.innerHTML = "";
+
+    const userNameEl = document.createElement("h2");
+    userNameEl.innerText = `Hey ${name}, don't forget your cart!`;
+
+    const productNameEl = document.createElement("p");
+    productNameEl.innerText = `You left "${product}" in your cart.`;
+
+    containerEl.appendChild(userNameEl);
+    containerEl.appendChild(productNameEl);
+
+    window.clevertap?.renderNotificationViewed(data);
+    containerEl.addEventListener("click", () => {
+      window.clevertap?.renderNotificationClicked(data);
+    });
+  };
+
+  const renderWelcomeBanner = (data) => {
+    const { Name, Duration, Course, "Apply by": applyBy } = data.kv;
+    const containerEl = document.getElementById("ct-display1");
+    if (!containerEl) return;
+    containerEl.innerHTML = "";
+
+    const heading = document.createElement("h2");
+    heading.innerText = `🎓 Welcome, ${Name}!`;
+
+    const course = document.createElement("p");
+    course.innerText = `Course: ${Course}`;
+
+    const duration = document.createElement("p");
+    duration.innerText = `Duration: ${Duration}`;
+
+    const applyByEl = document.createElement("p");
+    applyByEl.innerText = `Apply by: ${applyBy}`;
+
+    const ctaBtn = document.createElement("button");
+    ctaBtn.innerText = "Apply Now";
+    ctaBtn.style = `
+    margin-top: 1rem;
+    padding: 0.75rem 1.5rem;
+    background-color: #5a67d8;
+    border: none;
+    color: white;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+  `;
+
+    window.clevertap?.renderNotificationViewed(data);
+    ctaBtn.addEventListener("click", () => {
+      window.clevertap?.renderNotificationClicked(data);
+      alert("CTA Clicked - Apply Now");
+    });
+
+    containerEl.appendChild(heading);
+    containerEl.appendChild(course);
+    containerEl.appendChild(duration);
+    containerEl.appendChild(applyByEl);
+    containerEl.appendChild(ctaBtn);
+  };
+
+  // === Event Listener for Native Display ===
+  const setupCleverTapListener = () => {
+    document.addEventListener("CT_web_native_display", function (event) {
+      const data = event.detail;
+      const topic = data?.kv?.topic;
+
+      switch (topic) {
+        case "Cart drop-off":
+          renderCartDropOffPersonalisationCampaign(data);
+          break;
+
+        case "WelcomeBanner":
+          renderWelcomeBanner(data);
+          break;
+
+        default:
+          console.warn("Unhandled topic:", topic);
+      }
+    });
+  };
+
+  // === Call listener setup after page load ===
+  window.addEventListener("load", () => {
+    setupCleverTapListener();
+    // clevertap.event.push("CustomEvent5");
+  });
+</script>
+
+</html>

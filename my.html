@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Styled Form with CleverTap</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #f4f4f4;
+      }
+      form {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+      }
+      input {
+        padding: 8px;
+        width: 200px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+      button {
+        padding: 10px 15px;
+        border: none;
+        background-color: #007bff;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #0056b3;
+      }
+    </style>
+  </head>
+  <body>
+    <form>
+      <input
+        type="text"
+        id="userInput"
+        name="userInput"
+        placeholder="Enter text..."
+        required
+      /><br />
+      <button type="button" id="bt_submit">Dismiss</button>
+    </form>
+    <script>
+      document.querySelector("#bt_submit").addEventListener("click", (e) => {
+        const userInput = document.querySelector("#userInput").value;
+        var props = { data: userInput };
+        if (window.CleverTap) {
+          CleverTap.addMultiValueForKey("myData", userInput);
+          CleverTap.pushEvent("Input Submitted", JSON.stringify(props));
+        }
+
+        window.open("https://www.google.com/");
+      });
+    </script>
+  </body>
+</html>
